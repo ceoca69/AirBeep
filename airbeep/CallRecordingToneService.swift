@@ -164,6 +164,37 @@ final class CallRecordingToneService: ObservableObject {
         }
     }
 
+    /// Creates a uniquely named, harmless marker file in the requested cache directory.
+    /// O_EXCL is used by the shim, so this operation cannot overwrite an existing file.
+    func writeCacheProbe() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+
+        let fileName = "AirBeep-write-test-\(UUID().uuidString).txt"
+        let path = "/var/mobile/Library/Caches/TelephonyUI-10/\(fileName)"
+        let payload = Data("AirBeep write test\n".utf8)
+        AirBeepLog.shared.append("writeCacheProbe: attempting exclusive create at \(path)")
+        do {
+            try await Hotd0gToneTransport.shared.createFile(
+                path: path,
+                data: payload,
+                displayName: fileName
+            )
+            let readBack = try await Hotd0gToneTransport.shared.read(
+                path: path,
+                displayName: fileName
+            )
+            guard readBack == payload else {
+                throw CallRecordingToneError.verificationFailed(fileName)
+            }
+            finishSuccess("Created and verified test file: \(path)")
+            AirBeepLog.shared.append("writeCacheProbe: created and verified \(path)")
+        } catch {
+            reportOperationError(error)
+        }
+    }
+
     func clearError() {
         lastError = nil
     }

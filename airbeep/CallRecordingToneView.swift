@@ -170,6 +170,21 @@ struct AirBeepRootView: View {
                     .tint(.red)
                     .disabled(service.isBusy || service.toneFilesLocked == nil)
             }
+
+            Divider().padding(.leading, 44)
+
+            controlRow(
+                icon: "doc.badge.plus",
+                tint: .blue,
+                title: "Write cache test file",
+                subtitle: "Creates a uniquely named test file in TelephonyUI-10 without replacing existing files."
+            ) {
+                Button("Write") {
+                    Task { await service.writeCacheProbe() }
+                }
+                .buttonStyle(.bordered)
+                .disabled(service.isBusy)
+            }
         }
         .padding(.horizontal, 16)
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
