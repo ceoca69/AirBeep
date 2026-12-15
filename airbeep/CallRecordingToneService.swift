@@ -172,7 +172,7 @@ final class CallRecordingToneService: ObservableObject {
         defer { isBusy = false }
 
         let fileName = "AirBeep-write-test-\(UUID().uuidString).txt"
-        let path = "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/\(fileName)"
+        let path = "/private/var/mobile/Documents/com.apple.springboard.appLibrary/\(fileName)"
         let payload = Data("AirBeep write test\n".utf8)
         AirBeepLog.shared.append("writeCacheProbe: attempting exclusive create at \(path)")
         do {
